@@ -1,0 +1,9 @@
+-- AlterTable
+ALTER TABLE "Message" ADD COLUMN "asName" TEXT;
+ALTER TABLE "Message" ADD COLUMN "isp" TEXT;
+ALTER TABLE "Message" ADD COLUMN "org" TEXT;
+
+-- AlterTable
+ALTER TABLE "Visit" ADD COLUMN "asName" TEXT;
+ALTER TABLE "Visit" ADD COLUMN "isp" TEXT;
+ALTER TABLE "Visit" ADD COLUMN "org" TEXT;

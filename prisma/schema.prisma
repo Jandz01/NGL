@@ -1,0 +1,98 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  passwordHash String
+  displayName  String
+  prompt       String     @default("Gửi tin nhắn ẩn danh cho mình đi 👀")
+  createdAt    DateTime   @default(now())
+  messages     Message[]
+  visits       Visit[]
+  presences    Presence[]
+}
+
+model Message {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content            String
+  ip                 String?
+  city               String?
+  region             String?
+  country            String?
+  latitude           Float?
+  longitude          Float?
+  locationSource     String? // gps | ip
+  osName             String?
+  osVersion          String?
+  browserName        String?
+  browserVersion     String?
+  deviceType         String? // mobile | tablet | desktop
+  deviceVendor       String?
+  deviceModel        String?
+  networkType        String? // wifi | cellular | ethernet | 4g | unknown
+  isp                String? // VNPT, Viettel, FPT...
+  org                String?
+  asName             String?
+  platform           String? // instagram | facebook | threads | chrome | safari...
+  referrer           String?
+  userAgent          String?
+  language           String?
+  timezone           String?
+  screenWidth        Int?
+  screenHeight       Int?
+  senderFingerprint  String?
+  isRead             Boolean  @default(false)
+  createdAt          DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([senderFingerprint])
+}
+
+model Visit {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip                String?
+  city              String?
+  region            String?
+  country           String?
+  osName            String?
+  browserName       String?
+  deviceType        String?
+  networkType       String?
+  isp               String?
+  org               String?
+  asName            String?
+  platform          String?
+  referrer          String?
+  userAgent         String?
+  language          String?
+  timezone          String?
+  senderFingerprint String?
+  createdAt         DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/// Realtime "👀 đang xem" — lưu DB để chạy được trên Cloudflare (không dùng RAM isolate)
+model Presence {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fingerprint String
+  platform    String?
+  lastSeen    DateTime @default(now())
+
+  @@unique([userId, fingerprint])
+  @@index([userId, lastSeen])
+}
