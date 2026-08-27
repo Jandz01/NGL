@@ -15,5 +15,14 @@ export async function GET() {
     take: 100,
   });
 
-  return NextResponse.json({ visits });
+  // Ép ISO string để client luôn parse được thời gian
+  return NextResponse.json({
+    visits: visits.map((v) => ({
+      ...v,
+      createdAt:
+        v.createdAt instanceof Date
+          ? v.createdAt.toISOString()
+          : new Date(v.createdAt).toISOString(),
+    })),
+  });
 }

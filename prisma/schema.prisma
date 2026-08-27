@@ -1,11 +1,11 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  runtime  = "cloudflare"
 }
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -21,38 +21,38 @@ model User {
 }
 
 model Message {
-  id                 String   @id @default(cuid())
-  userId             String
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  content            String
-  ip                 String?
-  city               String?
-  region             String?
-  country            String?
-  latitude           Float?
-  longitude          Float?
-  locationSource     String? // gps | ip
-  osName             String?
-  osVersion          String?
-  browserName        String?
-  browserVersion     String?
-  deviceType         String? // mobile | tablet | desktop
-  deviceVendor       String?
-  deviceModel        String?
-  networkType        String? // wifi | cellular | ethernet | 4g | unknown
-  isp                String? // VNPT, Viettel, FPT...
-  org                String?
-  asName             String?
-  platform           String? // instagram | facebook | threads | chrome | safari...
-  referrer           String?
-  userAgent          String?
-  language           String?
-  timezone           String?
-  screenWidth        Int?
-  screenHeight       Int?
-  senderFingerprint  String?
-  isRead             Boolean  @default(false)
-  createdAt          DateTime @default(now())
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content           String
+  ip                String?
+  city              String?
+  region            String?
+  country           String?
+  latitude          Float?
+  longitude         Float?
+  locationSource    String?
+  osName            String?
+  osVersion         String?
+  browserName       String?
+  browserVersion    String?
+  deviceType        String?
+  deviceVendor      String?
+  deviceModel       String?
+  networkType       String?
+  isp               String?
+  org               String?
+  asName            String?
+  platform          String?
+  referrer          String?
+  userAgent         String?
+  language          String?
+  timezone          String?
+  screenWidth       Int?
+  screenHeight      Int?
+  senderFingerprint String?
+  isRead            Boolean  @default(false)
+  createdAt         DateTime @default(now())
 
   @@index([userId, createdAt])
   @@index([senderFingerprint])
@@ -84,7 +84,6 @@ model Visit {
   @@index([userId, createdAt])
 }
 
-/// Realtime "👀 đang xem" — lưu DB để chạy được trên Cloudflare (không dùng RAM isolate)
 model Presence {
   id          String   @id @default(cuid())
   userId      String

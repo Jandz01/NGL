@@ -1,16 +1,22 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
-  --bg: #07070f;
-  --surface: #12121c;
-  --surface-2: #1a1a28;
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #f4f2ff;
-  --muted: #9b98b3;
-  --accent: #ff4fd8;
-  --accent-2: #7c5cff;
-  --ok: #34d399;
-  --warn: #fbbf24;
+  --color-primary: #475569;
+  --color-on-primary: #ffffff;
+  --color-secondary: #334155;
+  --color-accent: #0891b2;
+  --color-accent-hover: #0e7490;
+  --color-background: #0f172a;
+  --color-surface: #131b2f;
+  --color-surface-2: #1a2438;
+  --color-foreground: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-destructive: #dc2626;
+  --color-success: #34d399;
+  --color-ring: #0891b2;
+  --radius: 14px;
 }
 
 * {
@@ -20,23 +26,13 @@
 html,
 body {
   margin: 0;
-  padding: 0;
   min-height: 100%;
-  background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(124, 92, 255, 0.25), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(255, 79, 216, 0.18), transparent 50%),
-    var(--bg);
-  color: var(--text);
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    Helvetica,
-    Arial,
-    sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -50,11 +46,33 @@ textarea {
   font: inherit;
 }
 
+::selection {
+  background: rgba(8, 145, 178, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.shell {
+  width: min(1080px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
 .card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  backdrop-filter: blur(10px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) + 4px);
 }
 
 .btn {
@@ -62,100 +80,116 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: none;
-  border-radius: 14px;
-  padding: 12px 18px;
-  font-weight: 700;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 14px;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
-}
-
-.btn:hover {
-  transform: translateY(-1px);
+  transition: background-color 180ms ease, border-color 180ms ease, opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
-  transform: none;
 }
 
 .btn-primary {
   color: white;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 10px 30px rgba(124, 92, 255, 0.35);
+  background: var(--color-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
 }
 
 .btn-ghost {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
+  color: var(--color-foreground);
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-surface-2);
+}
+
+.btn-soft {
+  color: #a5f3fc;
+  background: rgba(8, 145, 178, 0.12);
+  border-color: rgba(8, 145, 178, 0.25);
 }
 
 .input,
 .textarea {
   width: 100%;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.35);
-  color: var(--text);
-  padding: 12px 14px;
-  outline: none;
+  min-height: 44px;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--color-foreground);
+  padding: 10px 14px;
+}
+
+.textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #64748b;
 }
 
 .input:focus,
 .textarea:focus {
-  border-color: rgba(124, 92, 255, 0.7);
-  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2);
-}
-
-.textarea {
-  min-height: 140px;
-  resize: vertical;
+  border-color: rgba(8, 145, 178, 0.7);
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.18);
+  outline: none;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 24px;
+  padding: 0 10px;
   border-radius: 999px;
-  padding: 4px 10px;
   font-size: 12px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
+  color: var(--color-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+}
+
+.badge-accent {
+  color: #a5f3fc;
+  background: rgba(8, 145, 178, 0.12);
+  border-color: rgba(8, 145, 178, 0.25);
 }
 
 .badge-live {
-  background: rgba(52, 211, 153, 0.12);
   color: #86efac;
-  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.25);
 }
 
-.badge-platform {
-  background: rgba(124, 92, 255, 0.15);
-  color: #c4b5fd;
+.muted {
+  color: var(--color-muted);
 }
 
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #34d399;
-  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
-  animation: pulse 1.6s infinite;
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(52, 211, 153, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
-  }
+.divider {
+  height: 1px;
+  background: var(--color-border);
 }
 
 .scroll-thin::-webkit-scrollbar {
@@ -165,4 +199,29 @@ textarea {
 .scroll-thin::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.12);
   border-radius: 999px;
+}
+
+.toast {
+  border: 1px solid rgba(8, 145, 178, 0.3);
+  background: rgba(19, 27, 47, 0.96);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes music-disc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.music-disc-spin {
+  animation: music-disc-spin 4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-disc-spin {
+    animation: none;
+  }
 }

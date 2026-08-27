@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { ArrowLeft } from "@/components/Icons";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -37,63 +38,75 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
-      <Link href="/" className="mb-8 text-sm text-[var(--muted)]">
-        ← Về trang chủ
-      </Link>
-      <div className="card p-6">
-        <h1 className="mb-1 text-2xl font-black">Tạo link ẩn danh</h1>
-        <p className="mb-6 text-sm text-[var(--muted)]">
-          Link của bạn sẽ là{" "}
-          <span className="font-semibold text-white">
-            /u/{username || "username"}
-          </span>
-        </p>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm text-[var(--muted)]">Username link</label>
-            <input
-              className="input"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="vd: sonnguyen"
-              required
-              minLength={3}
-              maxLength={24}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-[var(--muted)]">Tên hiển thị</label>
-            <input
-              className="input"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="vd: Sơn"
-              maxLength={40}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-[var(--muted)]">Mật khẩu</label>
-            <input
-              className="input"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-            />
-          </div>
-          {error && <p className="text-sm text-rose-300">{error}</p>}
-          <button className="btn btn-primary w-full" disabled={loading}>
-            {loading ? "Đang tạo..." : "Tạo tài khoản"}
-          </button>
-        </form>
-        <p className="mt-5 text-center text-sm text-[var(--muted)]">
-          Đã có tài khoản?{" "}
-          <Link href="/login" className="font-semibold text-white">
-            Đăng nhập
-          </Link>
-        </p>
+    <main className="shell flex min-h-dvh items-center py-10">
+      <div className="mx-auto w-full max-w-md">
+        <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm text-[var(--color-muted)]">
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Trang chủ
+        </Link>
+        <div className="card p-6">
+          <h1 className="mb-1 text-2xl font-bold">Tạo link</h1>
+          <p className="mb-6 text-sm text-[var(--color-muted)]">
+            Link của bạn:{" "}
+            <span className="font-medium text-white">/u/{username || "username"}</span>
+          </p>
+          <form onSubmit={onSubmit} className="space-y-4">
+            <div>
+              <label className="label" htmlFor="username">
+                Username
+              </label>
+              <input
+                id="username"
+                className="input"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                minLength={3}
+                maxLength={24}
+                required
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="displayName">
+                Tên hiển thị
+              </label>
+              <input
+                id="displayName"
+                className="input"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                maxLength={40}
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="password">
+                Mật khẩu
+              </label>
+              <input
+                id="password"
+                className="input"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                minLength={6}
+                required
+              />
+            </div>
+            {error && (
+              <p className="text-sm text-rose-300" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="btn btn-primary w-full" disabled={loading}>
+              {loading ? "Đang tạo…" : "Tạo tài khoản"}
+            </button>
+          </form>
+          <p className="mt-5 text-center text-sm text-[var(--color-muted)]">
+            Đã có tài khoản?{" "}
+            <Link href="/login" className="font-semibold text-white">
+              Đăng nhập
+            </Link>
+          </p>
+        </div>
       </div>
     </main>
   );

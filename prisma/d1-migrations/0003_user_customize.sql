@@ -1,0 +1,7 @@
+ALTER TABLE "User" ADD COLUMN "avatarUrl" TEXT;
+ALTER TABLE "User" ADD COLUMN "backgroundUrl" TEXT;
+ALTER TABLE "User" ADD COLUMN "musicUrl" TEXT;
+ALTER TABLE "User" ADD COLUMN "musicTitle" TEXT;
+ALTER TABLE "User" ADD COLUMN "musicMode" TEXT DEFAULT 'full';
+ALTER TABLE "User" ADD COLUMN "musicStartSec" REAL DEFAULT 0;
+ALTER TABLE "User" ADD COLUMN "musicEndSec" REAL;

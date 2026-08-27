@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     root: path.join(__dirname),
   },
   // Cần cho OpenNext + Prisma trên Cloudflare Workers
-  serverExternalPackages: ["@prisma/client", ".prisma/client"],
+  serverExternalPackages: ["better-sqlite3"],
 };
 
 export default nextConfig;

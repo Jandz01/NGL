@@ -1,65 +1,38 @@
-import { PrismaClient } from "@prisma/client";
-import { PrismaD1 } from "@prisma/adapter-d1";
+import { createRepo, type AppDb } from "./repo";
 
-const globalForPrisma = globalThis as unknown as {
-  prismaLocal?: PrismaClient;
+const globalForDb = globalThis as unknown as {
+  localDb?: AppDb;
 };
 
-function createLocalClient() {
-  return new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-  });
-}
-
-/** Local Next.js — SQLite file `prisma/dev.db` (giữ nguyên data) */
-export function getLocalDb() {
-  if (!globalForPrisma.prismaLocal) {
-    globalForPrisma.prismaLocal = createLocalClient();
-  }
-  return globalForPrisma.prismaLocal;
-}
-
 function shouldUseLocalFile() {
-  // `npm run dev` luôn ưu tiên file SQLite để không mất / không lệch data.
-  // Muốn ép D1 local khi nextdev: set USE_D1_LOCAL=1 (sau npm run d1:schema:local)
   if (process.env.USE_D1_LOCAL === "1") return false;
   if (process.env.NODE_ENV === "development") return true;
   return false;
 }
 
-/**
- * Dual mode:
- * - `npm run dev` → SQLite file (an toàn, giữ data hiện tại)
- * - Cloudflare preview/deploy → Prisma + D1 binding `DB`
- */
-export async function getDb() {
+export async function getDb(): Promise<AppDb> {
   if (shouldUseLocalFile()) {
-    return getLocalDb();
+    if (!globalForDb.localDb) {
+      const { createLocalRepo } = await import("./db-local");
+      globalForDb.localDb = await createLocalRepo();
+    }
+    return globalForDb.localDb;
   }
 
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = await getCloudflareContext({ async: true });
-    const d1 = (env as { DB?: unknown } | undefined)?.DB;
+    const d1 = (env as { DB?: Parameters<typeof createRepo>[0] } | undefined)?.DB;
     if (d1) {
-      const adapter = new PrismaD1(d1 as ConstructorParameters<typeof PrismaD1>[0]);
-      return new PrismaClient({ adapter });
+      return createRepo(d1);
     }
   } catch {
-    // Không có Cloudflare context
+    // no Cloudflare context
   }
 
-  return getLocalDb();
+  if (!globalForDb.localDb) {
+    const { createLocalRepo } = await import("./db-local");
+    globalForDb.localDb = await createLocalRepo();
+  }
+  return globalForDb.localDb;
 }
-
-/** Proxy local-only — chỉ dùng khi chắc đang local; API nên gọi getDb() */
-export const prisma = new Proxy({} as PrismaClient, {
-  get(_target, prop, receiver) {
-    const client = getLocalDb();
-    const value = Reflect.get(client, prop, receiver);
-    if (typeof value === "function") {
-      return value.bind(client);
-    }
-    return value;
-  },
-});

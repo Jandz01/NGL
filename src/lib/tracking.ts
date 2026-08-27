@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import { UAParser } from "ua-parser-js";
+import { resolveDeviceModel } from "./device-guess";
 
 export type ClientHints = {
   deviceId?: string;
@@ -8,6 +9,10 @@ export type ClientHints = {
   timezone?: string;
   screenWidth?: number;
   screenHeight?: number;
+  devicePixelRatio?: number;
+  maxTouchPoints?: number;
+  deviceModelHint?: string | null;
+  platformVersionHint?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   referrer?: string | null;
@@ -454,6 +459,22 @@ export async function buildTrackingInfo(
     !Number.isNaN(hints.latitude) &&
     !Number.isNaN(hints.longitude);
 
+  // Client Hints platformVersion thường chi tiết hơn UA (vd 17.5.1)
+  const osVersion =
+    (hints.platformVersionHint && String(hints.platformVersionHint)) ||
+    uaInfo.osVersion;
+
+  const resolved = resolveDeviceModel({
+    uaModel: uaInfo.deviceModel,
+    uaVendor: uaInfo.deviceVendor,
+    clientModel: hints.deviceModelHint,
+    osName: uaInfo.osName,
+    userAgent,
+    screenWidth: hints.screenWidth,
+    screenHeight: hints.screenHeight,
+    devicePixelRatio: hints.devicePixelRatio,
+  });
+
   return {
     ip,
     city: geo.city,
@@ -463,12 +484,12 @@ export async function buildTrackingInfo(
     longitude: hasGps ? hints.longitude! : geo.longitude,
     locationSource: hasGps ? "gps" : geo.latitude != null ? "ip" : null,
     osName: uaInfo.osName,
-    osVersion: uaInfo.osVersion,
+    osVersion,
     browserName: uaInfo.browserName,
     browserVersion: uaInfo.browserVersion,
     deviceType: uaInfo.deviceType,
-    deviceVendor: uaInfo.deviceVendor,
-    deviceModel: uaInfo.deviceModel,
+    deviceVendor: resolved.vendor || uaInfo.deviceVendor,
+    deviceModel: resolved.model || uaInfo.deviceModel,
     networkType: hints.networkType || null,
     isp: geo.isp,
     org: geo.org,

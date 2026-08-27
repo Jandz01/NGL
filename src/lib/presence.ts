@@ -1,9 +1,9 @@
-import type { PrismaClient } from "@prisma/client";
+import type { AppDb } from "./repo";
 
 const TTL_MS = 45_000;
 
 export async function touchPresence(
-  db: PrismaClient,
+  db: AppDb,
   userId: string,
   fingerprint: string,
   platform?: string | null
@@ -31,10 +31,9 @@ export async function touchPresence(
   });
 }
 
-export async function getEyes(db: PrismaClient, userId: string) {
+export async function getEyes(db: AppDb, userId: string) {
   const cutoff = new Date(Date.now() - TTL_MS);
 
-  // Dọn bản ghi hết hạn (best-effort)
   await db.presence.deleteMany({
     where: {
       userId,

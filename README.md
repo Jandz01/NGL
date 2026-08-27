@@ -36,16 +36,18 @@ DATABASE_URL="file:./dev.db"
 AUTH_SECRET="doi-thanh-chuoi-bi-mat-dai"
 ```
 
+## Online (đã deploy)
+
+- App: https://anon-link.evisasaigon.workers.dev
+- DB: Cloudflare D1 `anon-link-db` (trống, sẵn sàng đăng ký mới)
+
 ## Deploy Cloudflare + D1
 
-Hướng dẫn đầy đủ, có backup, **không mất data local**: xem [`docs/DEPLOY-CLOUDFLARE.md`](docs/DEPLOY-CLOUDFLARE.md).
-
-Tóm tắt:
+Hướng dẫn đầy đủ: [`docs/DEPLOY-CLOUDFLARE.md`](docs/DEPLOY-CLOUDFLARE.md)
 
 ```bash
-npm run db:backup          # backup JSON
-npm run d1:create          # tạo D1 (điền database_id vào wrangler.jsonc)
-npm run d1:schema:remote   # tạo bảng trên D1
-npm run cf:preview         # test runtime Workers
-npm run cf:deploy          # deploy khi đã OK
+npm run db:backup
+npm run cf:deploy
 ```
+
+> Runtime production dùng **D1 SQL thuần** (nhẹ, fit Cloudflare Free 3MB). Local vẫn dùng SQLite file qua `better-sqlite3`.

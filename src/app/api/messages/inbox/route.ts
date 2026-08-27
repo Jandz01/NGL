@@ -33,7 +33,13 @@ export async function GET(req: Request) {
   });
 
   return NextResponse.json({
-    messages,
+    messages: messages.map((m) => ({
+      ...m,
+      createdAt:
+        m.createdAt instanceof Date
+          ? m.createdAt.toISOString()
+          : new Date(m.createdAt).toISOString(),
+    })),
     unreadCount,
     serverTime: new Date().toISOString(),
   });

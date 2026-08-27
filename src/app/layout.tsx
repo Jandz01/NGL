@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AnonLink — Tin nhắn ẩn danh",
-  description:
-    "Nhận tin nhắn ẩn danh kèm thông tin thiết bị, nguồn truy cập và vị trí gần đúng theo thời gian thực.",
+  title: "AnonLink",
+  description: "Nhận tin nhắn ẩn danh kèm thông tin thiết bị và nguồn truy cập.",
 };
 
 export default function RootLayout({

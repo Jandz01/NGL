@@ -43,8 +43,16 @@ export function platformLabel(platform?: string | null) {
   }
 }
 
-export function formatDateTime(value: string | Date) {
+export function toSafeDate(value: string | Date | null | undefined) {
+  if (!value) return null;
   const date = typeof value === "string" ? new Date(value) : value;
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return null;
+  return date;
+}
+
+export function formatDateTime(value: string | Date | null | undefined) {
+  const date = toSafeDate(value);
+  if (!date) return "—";
   return new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
     hour: "2-digit",
@@ -56,8 +64,28 @@ export function formatDateTime(value: string | Date) {
   }).format(date);
 }
 
-export function formatRelative(value: string | Date, now = new Date()) {
-  const date = typeof value === "string" ? new Date(value) : value;
+/** Giờ mở link kiểu 2:05 AM (múi giờ VN). */
+export function formatOpenTime(value: string | Date | null | undefined) {
+  const date = toSafeDate(value);
+  if (!date) return "—";
+  const time = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+  const day = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+  return `${time} · ${day}`;
+}
+
+export function formatRelative(value: string | Date | null | undefined, now = new Date()) {
+  const date = toSafeDate(value);
+  if (!date) return "—";
   const diff = Math.max(0, now.getTime() - date.getTime());
   const sec = Math.floor(diff / 1000);
   if (sec < 10) return "vừa xong";
@@ -88,6 +116,22 @@ export function deviceText(msg: {
   const device = [msg.deviceVendor, msg.deviceModel].filter(Boolean).join(" ");
   const os = [msg.osName, msg.osVersion].filter(Boolean).join(" ");
   return [device || msg.deviceType, os].filter(Boolean).join(" · ") || "Không rõ";
+}
+
+export function deviceOnlyText(msg: {
+  deviceVendor?: string | null;
+  deviceModel?: string | null;
+  deviceType?: string | null;
+}) {
+  const device = [msg.deviceVendor, msg.deviceModel].filter(Boolean).join(" ");
+  return device || msg.deviceType || "Không rõ";
+}
+
+export function osOnlyText(msg: {
+  osName?: string | null;
+  osVersion?: string | null;
+}) {
+  return [msg.osName, msg.osVersion].filter(Boolean).join(" ") || "Không rõ";
 }
 
 /** Nhà mạng / ISP từ IP — VD: VNPT, Viettel, FPT */

@@ -1,6 +1,9 @@
-import { createRequire } from "module";
+/**
+ * Smoke-test platform detection against local/dev server.
+ * Usage: node scripts/test-platform.mjs [username]
+ */
+const username = process.argv[2] || "demo";
 
-// Dynamic import of compiled TS isn't available; duplicate minimal checks via API.
 const chromeUa =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 const safariUa =
@@ -17,15 +20,17 @@ async function send(label, ua, hints) {
       "Content-Type": "application/json",
       "User-Agent": ua,
     },
-    body: JSON.stringify({ username: "sondev", hints }),
+    body: JSON.stringify({ username, hints }),
   });
   const data = await res.json();
   console.log(label, res.status, data);
 }
 
+const base = `http://localhost:3000/u/${username}`;
+
 await send("chrome-direct", chromeUa, {
   referrer: null,
-  landingUrl: "http://localhost:3000/u/sondev",
+  landingUrl: base,
   clientUserAgent: chromeUa,
   networkType: "wifi",
   language: "vi-VN",
@@ -35,9 +40,9 @@ await send("chrome-direct", chromeUa, {
 
 await send("safari-direct", safariUa, {
   referrer: null,
-  landingUrl: "http://localhost:3000/u/sondev",
+  landingUrl: base,
   clientUserAgent: safariUa,
-  networkType: "4g",
+  networkType: "speed:4g",
   language: "vi-VN",
   timezone: "Asia/Ho_Chi_Minh",
   deviceId: "test-safari",
@@ -45,7 +50,7 @@ await send("safari-direct", safariUa, {
 
 await send("edge-direct", edgeUa, {
   referrer: null,
-  landingUrl: "http://localhost:3000/u/sondev",
+  landingUrl: base,
   clientUserAgent: edgeUa,
   networkType: "wifi",
   deviceId: "test-edge",
@@ -53,28 +58,17 @@ await send("edge-direct", edgeUa, {
 
 await send("ig-ua", igUa, {
   referrer: null,
-  landingUrl: "http://localhost:3000/u/sondev",
+  landingUrl: base,
   clientUserAgent: igUa,
   deviceId: "test-ig",
 });
 
 await send("ig-query", chromeUa, {
   referrer: null,
-  landingUrl: "http://localhost:3000/u/sondev?from=instagram",
+  landingUrl: `${base}?from=instagram`,
   sourceHint: "instagram",
   clientUserAgent: chromeUa,
   deviceId: "test-ig-query",
 });
 
-console.log("--- recent visits ---");
-const { PrismaClient } = createRequire(import.meta.url)("@prisma/client");
-const p = new PrismaClient();
-const visits = await p.visit.findMany({ orderBy: { createdAt: "desc" }, take: 6 });
-console.log(
-  visits.map((v) => ({
-    platform: v.platform,
-    browser: v.browserName,
-    referrer: v.referrer,
-  }))
-);
-await p.$disconnect();
+console.log("Done. Check dashboard visits for username:", username);

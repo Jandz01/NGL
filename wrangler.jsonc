@@ -19,13 +19,18 @@
       "service": "anon-link"
     }
   ],
-  // Điền database_id sau Bước 2 trong docs/DEPLOY-CLOUDFLARE.md
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "anon-link-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "d921fb87-4742-4388-aab3-bba800788687",
       "migrations_dir": "prisma/d1-migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "MEDIA",
+      "id": "cb2cfb83a3574d15ae4772213e110fda"
     }
   ]
 }
